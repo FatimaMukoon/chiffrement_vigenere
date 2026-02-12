@@ -1,7 +1,7 @@
 # Sorbonne Université 3I024 2024-2025
 # TME 2 : Cryptanalyse du chiffre de Vigenere
 #
-# Etudiant.e 1 : NOM ET NUMERO D'ETUDIANT
+# Etudiant.e 1 : Mukoon Fatima 21306344
 # Etudiant.e 2 : NOM ET NUMERO D'ETUDIANT
 
 import sys, getopt, string, math
@@ -13,33 +13,108 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # À modifier
 freq_FR = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
+def frequence(filename):
+    """ lit un fichier texte (majuscule), compte les lettres A à Z et calcule leurs fréquences.
+    Le résultat est stocké dans la varible globale freq_FR."""
+
+    global freq_FR
+
+    # dictionnaire pour compter les occurrences de chaque lettre
+    Occurrences = {c: 0 for c in alphabet}
+
+    # nombre total de lettres comptées
+    length = 0
+
+    # ouverture du fichier texte
+    with open(filename, "r") as f:
+        text = f.read()
+    
+    # parcours du texte caractère par caractère
+    for c in text:
+        # on ne garde que les lettres A..Z
+        if c in Occurrences:
+            Occurrences[c] += 1
+            length += 1
+
+    # calcul des fréquences
+    # on parcourt l'alphabet dans l'ordre
+    i = 0
+    for c in alphabet:
+        if length != 0:
+            # fréquence = nombre d'occurrences / nombre total de lettres
+            freq_FR[i] = Occurrences[c] / length
+        else:
+            # cas où le texte est vide
+            freq_FR[i] = 0.0
+        i += 1
+
 # Chiffrement César
 def chiffre_cesar(txt, key):
     """
-    Documentation à écrire
+    Chiffre un message txt avec le chiffrement de César. 
+    txt : chaine de caractère (A à Z)
+    key : le décalage en entier
     """
-    return txt
+    encrypted_msg = ""
+    for c in txt:
+        if c in alphabet:
+            # on récupère la position de la lettre
+            pos = ord(c) - ord('A')
+            # on applique le décalage modulo 26
+            encrypted_pos = (pos+key) % 26
+            # on reconvertit le nombre en lettre
+            encrypted_msg += chr(ord('A') + encrypted_pos)
+
+    return encrypted_msg
 
 # Déchiffrement César
 def dechiffre_cesar(txt, key):
     """
-    Documentation à écrire
+    Déchiffre un message txt chiffré avec César
+    On applique le décalage inverse
     """
-    return txt
+    return chiffre_cesar(txt, -key)
 
 # Chiffrement Vigenere
 def chiffre_vigenere(txt, key):
     """
-    Documentation à écrire
+    Chiffre un message txt avec le chiffrement de Vigenere
+    txt : chaîne de caractères (A à Z)
+    key : liste d'entiers (clé de Vigenere)
     """
-    return txt
+
+    encrypted_msg = ""
+    n = len(key) #longueur de la clé
+
+    for i in range(len(txt)):
+        c = txt[i]
+        # on récupère la position de la lettre
+        pos = ord(c) - ord('A')
+        # décalage donné par la clé (on répète la clé)
+        decalage = key[i % n]
+        encrypted_pos = (pos + decalage) % 26
+        encrypted_msg += chr(ord('A') + encrypted_pos)
+    return encrypted_msg
 
 # Déchiffrement Vigenere
 def dechiffre_vigenere(txt, key):
     """
-    Documentation à écrire
+    Déchiffre un message chiffré avec Vigenere.
+    txt : chaîne de caractères (A à Z)
+    key : liste d'entiers (clé de Vigenere)
     """
-    return txt
+    encrypted_msg = ""
+    n = len(key)
+    for i in range(len(txt)):
+        c = txt[i]
+        # on récupère la position de la lettre
+        pos = ord(c) - ord('A')
+        # décalage donné par la clé (on répète la clé)
+        decalage = key[i % n]
+        # on enlève le décalage
+        encrypted_pos = (pos - decalage) % 26
+        encrypted_msg += chr(ord('A') + encrypted_pos)
+    return encrypted_msg
 
 # Analyse de fréquences
 def freq(txt):
