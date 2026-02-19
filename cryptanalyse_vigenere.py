@@ -117,34 +117,71 @@ def dechiffre_vigenere(txt, key):
     return encrypted_msg
 
 # Analyse de fréquences
+# Analyse de fréquences
 def freq(txt):
     """
-    Documentation à écrire
+    Fonction qui renvoie un tableau avec le nombre d'occurrences de chaque lettre de l'alphabet dans le texte
     """
     hist=[0.0]*len(alphabet)
+    for l in txt :
+        if l.isalpha():
+            index=ord(l.upper())-ord('A')
+            hist[index]+=1.0
     return hist
+
 
 # Renvoie l'indice dans l'alphabet
 # de la lettre la plus fréquente d'un texte
 def lettre_freq_max(txt):
     """
-    Documentation à écrire
+    Fonction qui renvoie l'indice dans l’alphabet de la lettre qui apparaît le plus grand nombre 
+    de fois dans le texte donné en parametre
     """
+    hist=freq(txt)
+    max_value=max(hist)
+    for i in range (0,len(hist)):
+        if (max_value == hist[i]): 
+            return i
     return 0
+
 
 # indice de coïncidence
 def indice_coincidence(hist):
     """
-    Documentation à écrire
+    Fonction qui prend en argument un tableau de frequences et renvoi l'indice de coincidence
     """
-    return 0.0
+    total=sum(hist)
+    somme=0
+    if total <= 1:
+        return 0.0
+    for i in range (len(hist)):
+            somme+= hist[i]*(hist[i]-1)
+    return somme / (total*(total-1))
+
 
 # Recherche la longueur de la clé
 def longueur_clef(cipher):
     """
     Documentation à écrire
     """
+    resultat=0
+    
+    for longeur_clef in range (1,21):
+        j=0
+        tab= [""] * longeur_clef
+        for l in cipher:
+            tab[j%longeur_clef]=tab[j%longeur_clef]+ l
+            j=(j+1)%longeur_clef
+        somme = 0   
+        for i in range (longeur_clef):
+            hist=freq(tab[i])
+            ic=indice_coincidence(hist)
+            somme += ic
+        moy = somme/longeur_clef
+        if moy>0.06: 
+            return longeur_clef
     return 0
+
     
 # Renvoie le tableau des décalages probables étant
 # donné la longueur de la clé
@@ -155,8 +192,16 @@ def clef_par_decalages(cipher, key_length):
     Documentation à écrire
     """
     decalages=[0]*key_length
+    tab= [""] * key_length
+    
+    for i in range(len(cipher)):
+        tab[i % key_length] += cipher[i]
+        
+    for j in range(key_length):
+        pos_max=lettre_freq_max(tab[j])
+        decalages[j]= (pos_max-4)%26 #4 etant l'indice de e dans l'alphabet
     return decalages
-
+    
 # Cryptanalyse V1 avec décalages par frequence max
 def cryptanalyse_v1(cipher):
     """
