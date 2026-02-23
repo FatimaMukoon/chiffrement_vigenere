@@ -162,7 +162,7 @@ def indice_coincidence(hist):
 # Recherche la longueur de la clé
 def longueur_clef(cipher):
     """
-    Documentation à écrire
+    Fonction qui renvoi la longueur de la clef suposÃ©e de vigenere avec le texte passÃ© en argument
     """
     resultat=0
     
@@ -175,8 +175,7 @@ def longueur_clef(cipher):
         somme = 0   
         for i in range (longeur_clef):
             hist=freq(tab[i])
-            ic=indice_coincidence(hist)
-            somme += ic
+            somme += indice_coincidence(hist)
         moy = somme/longeur_clef
         if moy>0.06: 
             return longeur_clef
@@ -189,7 +188,7 @@ def longueur_clef(cipher):
 # de chaque colonne
 def clef_par_decalages(cipher, key_length):
     """
-    Documentation à écrire
+    Fonction qui prend un texte et la taille de la clef et renvoie la clef sous forme d'une table de décalages En supposant que la lettre qui apparait le plus est E
     """
     decalages=[0]*key_length
     tab= [""] * key_length
@@ -199,15 +198,27 @@ def clef_par_decalages(cipher, key_length):
         
     for j in range(key_length):
         pos_max=lettre_freq_max(tab[j])
-        decalages[j]= (pos_max-4)%26 #4 etant l'indice de e dans l'alphabet
+        decalages[j]= (pos_max-4)%26
     return decalages
+    
+    
+    
     
 # Cryptanalyse V1 avec décalages par frequence max
 def cryptanalyse_v1(cipher):
     """
-    Documentation à écrire
+    Fonction qui cryptanalyse un texte passé en argument en utilisant la longuer de la clef et 
+    les decalages de chaque colonne
     """
-    return "TODO"
+    key_length= longueur_clef(cipher)
+    key= clef_par_decalages(cipher, key_length)
+    return dechiffre_vigenere(cipher, key)
+    
+"""
+En lancant le test 5, 18 tests sont correctement cryptanalysé sur 100 tests. 
+Ceci montre que utiliser les lettre de frequences maximale pour dechiffrer n'est pas tres efficace.
+Le decryptage avec ses methode dependent trop de details comme la taille du texte donc la frequence de lettre et surtout celle de E est a ce mefié. Il suffit d'une petite variation pour qu'il se trompe de décalage
+"""
 
 
 ################################################################
@@ -219,9 +230,13 @@ def cryptanalyse_v1(cipher):
 # Indice de coincidence mutuelle avec décalage
 def indice_coincidence_mutuelle(h1,h2,d):
     """
-    Documentation à écrire
+    Fonction ayant en argument les tableaux de frequences  du texte 1 et du texte 2 et un decalage d et qui  renvoie l'indice de coencidence du texte 1 et du texte 2 qui aurait été décalé de d positions
     """
-    return 0.0
+    somme=0
+    for i in range len(alphabet):
+        somme+=h1[i]*h2[i]
+    
+    return somme/(sum(h1)*sum(h2))
 
 # Renvoie le tableau des décalages probables étant
 # donné la longueur de la clé
