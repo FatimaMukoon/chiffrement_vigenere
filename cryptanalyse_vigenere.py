@@ -233,8 +233,8 @@ def indice_coincidence_mutuelle(h1,h2,d):
     Fonction ayant en argument les tableaux de frequences  du texte 1 et du texte 2 et un decalage d et qui  renvoie l'indice de coencidence du texte 1 et du texte 2 qui aurait été décalé de d positions
     """
     somme=0
-    for i in range len(alphabet):
-        somme+=h1[i]*h2[i]
+    for i in range(len(alphabet)):
+        somme+=h1[i]*h2[(i+d)%26]
     
     return somme/(sum(h1)*sum(h2))
 
@@ -243,20 +243,62 @@ def indice_coincidence_mutuelle(h1,h2,d):
 # en comparant l'indice de décalage mutuel par rapport
 # à la première colonne
 def tableau_decalages_ICM(cipher, key_length):
-    """
-    Documentation à écrire
-    """
-    decalages=[0]*key_length
-    return decalages
+	"""
+	Fonction qui prend en argument un texte et la taille de la clef et renvoi le tableau de decalage probable d'une colonne par rapport à la precedente
+	"""
+	decalages=[0]*key_length
+	tab= [""] * key_length
+
+	for i in range(len(cipher)):
+		tab[i % key_length] += cipher[i]
+
+	
+	for j in range (1,key_length): 
+		max_icm=0
+		for d in range(len(alphabet)):
+			icm= indice_coincidence_mutuelle(freq(tab[0]),freq(tab[j]),d)
+			if(icm>max_icm):
+				max_icm=icm
+				decalages[j]=d
+	return decalages
 
 # Cryptanalyse V2 avec décalages par ICM
 def cryptanalyse_v2(cipher):
-    """
-    Documentation à écrire
-    """
-    return "TODO"
+	"""
+	 Fonction qui cryptanalyse un texte passé en argument en utilisant la longuer de la clef et le decalage par rapport à la premiere colonne
+	"""
+
+	key_length=longueur_clef(cipher)
+	decalages= tableau_decalages_ICM(cipher, key_length)
+
+	tab= [""] * key_length
 
 
+	for i in range(len(cipher)):
+		tab[i % key_length] += cipher[i]
+		
+	for i in range( key_length):
+		tab[i]=dechiffre_cesar(tab[i], decalages[i])
+		
+	txt=""
+	l=0
+	while len(txt)<(len(cipher)):
+		for m in range(key_length):
+			if l < len(tab[m]):
+				txt+=tab[m][l]
+		l += 1
+	
+	
+	pos_max=lettre_freq_max(txt)
+	
+	d= (pos_max-(ord('E') - ord('A')))%26
+	return dechiffre_cesar(txt, d)
+
+"""
+En lancant le test 7, 43 tests sont correctement cryptanalysé sur 100 tests. 
+Ceci montre que utiliser les lettre de frequences maximale pour dechiffrer n'est pas tres efficace.
+Le decryptage avec ses methode dependent trop de details comme la taille du texte donc la frequence de lettre et surtout celle de E est a ce mefié. Il suffit d'une petite variation pour qu'il se trompe de décalage
+"""
 ################################################################
 
 
