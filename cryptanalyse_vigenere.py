@@ -307,11 +307,35 @@ Le decryptage avec ses methode dependent trop de details comme la taille du text
 
 # Prend deux listes de même taille et
 # calcule la correlation lineaire de Pearson
+
 def correlation(L1,L2):
     """
-    Documentation à écrire
+    Fonction qui renvoie la valeur de la correlation entre les listes L1 et L2 de même longueur, 
+    correspondant à deux variables aléatoires
     """
-    return 0.0
+    
+    n = len(L1)
+    s1 = sum(L1)
+    s2 = sum(L2)
+    espX = (1/n) * s1  
+    espY = (1/n) * s2
+    num = 0
+    r1 = 0
+    r2 = 0
+    for i in range (0,n):
+        num += ((L1[i] - espX) * (L2[i] - espY))
+        r1 +=  (L1[i] - espX) **2
+        r2 +=  (L2[i] - espY) **2
+    res = num / ((r1**0.5)* (r2**0.5))
+    return round(res, 10)
+
+
+
+
+
+
+
+
 
 # Renvoie la meilleur clé possible par correlation
 # étant donné une longueur de clé fixée
@@ -321,13 +345,54 @@ def clef_correlations(cipher, key_length):
     """
     key=[0]*key_length
     score = 0.0
+    moy= [0]*key_length
+    tab= [""] * key_length
+
+    for i in range(len(cipher)):
+        tab[i % key_length] += cipher[i]
+
+    for i in range(len(tab)):
+        max_score=-1
+        for d in range (len(alphabet)):
+            score_default= correlation(freq(dechiffre_cesar(tab[i], d)),freq_FR)
+            if (max_score < score_default):
+                max_score = score_default
+                key[i]= d
+        moy[i]= max_score
+        
+        somme=0.0
+        for i in moy:
+            somme= i
+        score = somme/len(moy)
+
+    print (score, key)
     return (score, key)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""on essaye avec tout les décalage possible et quand Pearson est grand on cnsidere que c'est le bon décalage"""
+
 
 # Cryptanalyse V3 avec correlations
 def cryptanalyse_v3(cipher):
     """
     Documentation à écrire
     """
+    
+    
+    
     return "TODO"
 
 
