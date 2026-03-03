@@ -11,42 +11,42 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # Fréquence moyenne des lettres en français
 # À modifier
-freq_FR = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+freq_FR =[ 0.09213414037491088,0.010354463742221126,0.030178915678726964,0.03753683726285317,0.17174710607479665
+,0.010939030914707838,0.01061497737343803,0.010717912027723734,0.07507240372750529
+,0.003832727374391129,6.989390105819367e-05,0.061368115927295096,0.026498684088462805
+,0.07030818127173859,0.049140495636714375,0.023697844853330825,0.010160031617459242
+,0.06609294363882899,0.07816806814528274,0.07374314880919855,0.06356151362232132
+,0.01645048271269667,1.14371838095226e-05,0.004071637436190045,0.0023001447439151006,0.0012263202640210343]
 
-def frequence(filename):
-    """ lit un fichier texte (majuscule), compte les lettres A à Z et calcule leurs fréquences.
-    Le résultat est stocké dans la varible globale freq_FR."""
+"""on obtient freq_FR en faisant la commende : 21238663@ppti-14-305-17:/users/nfs/Etu3/21238663/l3/crypto/tme1-chiffrement_mono$ python3 frequence.py textes/germinal_nettoye 
+A 0.09213414037491088
+B 0.010354463742221126
+C 0.030178915678726964
+D 0.03753683726285317
+E 0.17174710607479665
+F 0.010939030914707838
+G 0.01061497737343803
+H 0.010717912027723734
+I 0.07507240372750529
+J 0.003832727374391129
+K 6.989390105819367e-05
+L 0.061368115927295096
+M 0.026498684088462805
+N 0.07030818127173859
+O 0.049140495636714375
+P 0.023697844853330825
+Q 0.010160031617459242
+R 0.06609294363882899
+S 0.07816806814528274
+T 0.07374314880919855
+U 0.06356151362232132
+V 0.01645048271269667
+W 1.14371838095226e-05
+X 0.004071637436190045
+Y 0.0023001447439151006
+Z 0.0012263202640210343
+"""
 
-    global freq_FR
-
-    # dictionnaire pour compter les occurrences de chaque lettre
-    Occurrences = {c: 0 for c in alphabet}
-
-    # nombre total de lettres comptées
-    length = 0
-
-    # ouverture du fichier texte
-    with open(filename, "r") as f:
-        text = f.read()
-    
-    # parcours du texte caractère par caractère
-    for c in text:
-        # on ne garde que les lettres A..Z
-        if c in Occurrences:
-            Occurrences[c] += 1
-            length += 1
-
-    # calcul des fréquences
-    # on parcourt l'alphabet dans l'ordre
-    i = 0
-    for c in alphabet:
-        if length != 0:
-            # fréquence = nombre d'occurrences / nombre total de lettres
-            freq_FR[i] = Occurrences[c] / length
-        else:
-            # cas où le texte est vide
-            freq_FR[i] = 0.0
-        i += 1
 
 # Chiffrement César
 def chiffre_cesar(txt, key):
@@ -55,18 +55,13 @@ def chiffre_cesar(txt, key):
     txt : chaine de caractère (A à Z)
     key : le décalage en entier
     """
-    encrypted_msg = ""
+    res = ""
     for c in txt:
-        if c in alphabet:
-            # on récupère la position de la lettre
-            pos = ord(c) - ord('A')
-            # on applique le décalage modulo 26
-            encrypted_pos = (pos+key) % 26
-            # on reconvertit le nombre en lettre
-            encrypted_msg += chr(ord('A') + encrypted_pos)
-
-    return encrypted_msg
-
+        n = chr((ord(c)-ord('A')+ key )%26 + ord('A'))
+        res += n
+    return res
+    
+    
 # Déchiffrement César
 def dechiffre_cesar(txt, key):
     """
@@ -115,6 +110,7 @@ def dechiffre_vigenere(txt, key):
         encrypted_pos = (pos - decalage) % 26
         encrypted_msg += chr(ord('A') + encrypted_pos)
     return encrypted_msg
+
 
 # Analyse de fréquences
 # Analyse de fréquences
@@ -302,12 +298,6 @@ Le decryptage avec ses methode dependent trop de details comme la taille du text
 ################################################################
 
 
-### Les fonctions suivantes sont utiles uniquement
-### pour la cryptanalyse V3.
-
-# Prend deux listes de même taille et
-# calcule la correlation lineaire de Pearson
-
 def correlation(L1,L2):
     """
     Fonction qui renvoie la valeur de la correlation entre les listes L1 et L2 de même longueur, 
@@ -328,12 +318,6 @@ def correlation(L1,L2):
         r2 +=  (L2[i] - espY) **2
     res = num / ((r1**0.5)* (r2**0.5))
     return round(res, 10)
-
-
-
-
-
-
 
 
 
@@ -362,10 +346,10 @@ def clef_correlations(cipher, key_length):
         
         somme=0.0
         for i in moy:
-            somme= i
+            somme+= i
         score = somme/len(moy)
 
-    print (score, key)
+
     return (score, key)
 
 
@@ -373,27 +357,61 @@ def clef_correlations(cipher, key_length):
 
 
 
-
-
-
-
-
-
-
-
-
-"""on essaye avec tout les décalage possible et quand Pearson est grand on cnsidere que c'est le bon décalage"""
-
-
 # Cryptanalyse V3 avec correlations
 def cryptanalyse_v3(cipher):
     """
-    Documentation à écrire
+    Fonction qui cryptanalyse un texte chiffre avec Vigenere en utilisant la methode suivante :
+    - On teste toutes les longueurs de clef de 1 a 20
+    - Pour chaque longueur k, on calcule la clef qui maximise la correlation (clef_correlations)
+    - On suppose que la bonne longueur de clef est celle qui maximise la moyenne des correlations
+    - On dechiffre ensuite le texte avec dechiffre_vigenere et la meilleure clef trouvee
     """
-    
-    
-    
-    return "TODO"
+    meilleur_score = -1.0
+    meilleure_clef = [0]
+
+    # On teste toutes les tailles de clef possibles (<= 20)
+    for key_length in range(1, 21):
+        (score, key) = clef_correlations(cipher, key_length)
+
+        if score > meilleur_score:
+            meilleur_score = score
+            meilleure_clef = key
+
+    return dechiffre_vigenere(cipher, meilleure_clef)
+
+
+
+
+
+"""
+RESULTATS / COMMENTAIRES (Question 15) :
+
+En lancant le test 9, on observe en general un bien meilleur taux de succes que V1 et V2 (car la correlation utilise toute la distribution des lettres, pas seulement la lettre la plus frequente). (94 test/100 on etait déchiffrer)
+
+Les textes qui echouent ont souvent les caracteristiques suivantes :
+- Textes trop courts : chaque colonne contient peu de lettres, donc les frequences sont instables.
+  La correlation devient peu fiable et plusieurs decalages peuvent avoir des scores proches.
+- Clef trop longue par rapport au texte : si key_length est grand, alors certaines colonnes sont
+  minuscules (voire taille 1 ou 2), ce qui rend impossible une estimation statistique correcte.
+- Textes qui ne ressemblent pas au francais "standard" : par exemple un texte tres technique,
+  une suite de mots rares, un texte avec beaucoup de noms propres, ou une distribution de lettres
+  atypique. Dans ce cas, la reference freq_FR ne correspond pas bien, donc la correlation peut
+  favoriser un mauvais decalage.
+- Textes avec repartition de lettres "plate" ou repetitive (ex: beaucoup de memes lettres) :
+  la variance peut etre faible, et la discrimination par correlation est mauvaise.
+
+Explication :
+La methode repose sur une hypothese statistique : "apres bon dechiffrement, les frequences des lettresressemblent au francais". Si le texte est trop court, ou si le contenu n'a pas une distribution prochede freq_FR, alors l'optimisation de Pearson peut se tromper sur les decalages et/ou sur la longueur de clef.
+"""
+
+
+
+
+
+
+
+
+
 
 
 ################################################################
