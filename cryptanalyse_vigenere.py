@@ -2,7 +2,7 @@
 # TME 2 : Cryptanalyse du chiffre de Vigenere
 #
 # Etudiant.e 1 : Mukoon Fatima 21306344
-# Etudiant.e 2 : NOM ET NUMERO D'ETUDIANT
+# Etudiant.e 2 : Rodrigues De Araujo Cidalia 21238663
 
 import sys, getopt, string, math
 
@@ -10,7 +10,6 @@ import sys, getopt, string, math
 alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # Fréquence moyenne des lettres en français
-# À modifier
 freq_FR =[ 0.09213414037491088,0.010354463742221126,0.030178915678726964,0.03753683726285317,0.17174710607479665
 ,0.010939030914707838,0.01061497737343803,0.010717912027723734,0.07507240372750529
 ,0.003832727374391129,6.989390105819367e-05,0.061368115927295096,0.026498684088462805
@@ -325,7 +324,10 @@ def correlation(L1,L2):
 # étant donné une longueur de clé fixée
 def clef_correlations(cipher, key_length):
     """
-    Documentation à écrire
+    Renvoie la meilleure clé possible par corrélation pour un texte chiffré donné
+    en fonction d'une longueur de clé fixée, en utilisant des techniques de corrélation 
+    basées sur la fréquence des lettres.
+
     """
     key=[0]*key_length
     score = 0.0
@@ -382,9 +384,8 @@ def cryptanalyse_v3(cipher):
 
 
 
-
 """
-RESULTATS / COMMENTAIRES (Question 15) :
+RESULTATS (Q15) :
 
 En lancant le test 9, on observe en general un bien meilleur taux de succes que V1 et V2 (car la correlation utilise toute la distribution des lettres, pas seulement la lettre la plus frequente). (94 test/100 on etait déchiffrer)
 
@@ -400,16 +401,8 @@ Les textes qui echouent ont souvent les caracteristiques suivantes :
 - Textes avec repartition de lettres "plate" ou repetitive (ex: beaucoup de memes lettres) :
   la variance peut etre faible, et la discrimination par correlation est mauvaise.
 
-Explication :
 La methode repose sur une hypothese statistique : "apres bon dechiffrement, les frequences des lettresressemblent au francais". Si le texte est trop court, ou si le contenu n'a pas une distribution prochede freq_FR, alors l'optimisation de Pearson peut se tromper sur les decalages et/ou sur la longueur de clef.
 """
-
-
-
-
-
-
-
 
 
 
